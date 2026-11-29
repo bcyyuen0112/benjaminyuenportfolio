@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Benjamin Yuen — Portfolio</title>
+  <meta name="description" content="Selected work by Benjamin Yuen, UX/UI and graphic designer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <a href="#top" class="brand" data-field="name">Benjamin Yuen</a>
+    <nav>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">◐</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero container">
+      <p class="eyebrow" data-field="role">UX/UI &amp; Graphic Designer</p>
+      <h1 data-field="tagline">I bring people’s visions to life on the web.</h1>
+      <p class="lede" data-field="intro">I design apps, brands and packaging that are bold to look at and simple to use.</p>
+      <div class="hero-actions">
+        <a href="#work" class="btn btn-primary">View my work</a>
+        <a href="#contact" class="btn btn-ghost">Get in touch</a>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work" class="container section">
+      <div class="section-head">
+        <h2>Selected work</h2>
+        <div class="filters" id="filters" role="tablist" aria-label="Filter projects"></div>
+      </div>
+      <div class="grid" id="projectGrid"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="container section about">
+      <h2>About</h2>
+      <div class="about-body">
+        <div>
+          <div class="about-text" data-field="about"><p>Hey, I’m Benjamin, a UX/UI designer based in Queens, New York.</p></div>
+          <a href="#" class="btn btn-ghost" id="resumeLink" target="_blank" rel="noopener">Download résumé</a>
+        </div>
+        <div>
+          <h3>Skills &amp; tools</h3>
+          <ul class="skills" id="skills"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="container section contact">
+      <h2>Let's work together</h2>
+      <p class="lede">Have a project in mind, or just want to say hi? My inbox is open.</p>
+      <a class="contact-email" id="emailLink" href="mailto:byuen0112@gmail.com">byuen0112@gmail.com</a>
+      <button class="btn btn-ghost copy-email" id="copyEmail" type="button">Copy email</button>
+      <ul class="socials" id="socials"></ul>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>© <span id="year"></span> <span data-field="name">Benjamin Yuen</span></p>
+  </footer>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <dialog id="projectModal" class="modal" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div id="modalContent"></div>
+  </dialog>
+
+  <script src="content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
