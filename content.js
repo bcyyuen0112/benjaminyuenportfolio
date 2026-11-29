@@ -22,7 +22,6 @@ window.PORTFOLIO = {
   socials: [
     { label: "GitHub", url: "https://github.com/" },
     { label: "LinkedIn", url: "https://linkedin.com/" },
-    { label: "Dribbble", url: "https://dribbble.com/" },
   ],
 
   /* PROJECTS — shown in the order listed here (strongest first).
