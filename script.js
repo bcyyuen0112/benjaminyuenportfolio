@@ -128,9 +128,12 @@
                 .join("")}</div>`
             : "";
         })()}
-      </section>` : ""}`;
+      </section>` : ""}
+      <div class="cs-close"><button class="btn btn-ghost" type="button" data-close>← Back to all projects</button></div>`;
     modal.showModal();
     modal.scrollTop = 0;
+    // Let the phone/browser Back button close the project instead of leaving the site
+    try { history.pushState({ project: true }, ""); } catch {}
   };
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".card");
@@ -143,10 +146,16 @@
       openProject(card.dataset.index);
     }
   });
-  $("#modalClose").addEventListener("click", () => modal.close());
+  const closeProject = () => modal.open && modal.close();
+  $("#modalClose").addEventListener("click", closeProject);
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.close(); // click on backdrop
+    if (e.target === modal || e.target.closest("[data-close]")) closeProject(); // backdrop or "Back to all projects"
   });
+  // However the panel closes (×, Esc, backdrop, button), drop the history entry we added
+  modal.addEventListener("close", () => {
+    try { if (history.state && history.state.project) history.back(); } catch {}
+  });
+  window.addEventListener("popstate", closeProject);
 
   /* ---------- Theme toggle ---------- */
   const root = document.documentElement;
