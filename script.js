@@ -116,7 +116,18 @@
         <p class="cs-label">The solution</p>
         <p>${esc(p.solution.text)}</p>
         ${figures(p.solution.images, p.title)}
-        ${p.link ? `<a class="btn btn-primary" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel || "View project")} ↗</a>` : ""}
+        ${p.solution.embed ? `<figure class="cs-embed">
+          <div class="cs-phone"><iframe src="${esc(p.solution.embed.src)}" title="${esc(p.solution.embed.title || p.title)}" loading="lazy"></iframe></div>
+          ${p.solution.embed.caption ? `<figcaption>${esc(p.solution.embed.caption)}</figcaption>` : ""}
+        </figure>` : ""}
+        ${(() => {
+          const links = [...(p.links || []), ...(p.link ? [{ url: p.link, label: p.linkLabel || "View project" }] : [])];
+          return links.length
+            ? `<div class="cs-links">${links
+                .map((l, n) => `<a class="btn ${n === 0 ? "btn-primary" : "btn-ghost"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`)
+                .join("")}</div>`
+            : "";
+        })()}
       </section>` : ""}`;
     modal.showModal();
     modal.scrollTop = 0;

@@ -1,0 +1,693 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Rx Buddy</title><meta name="description" content="Rx Buddy, a gamified study app for medical students. Designed by Benjamin Yuen."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+  /* Layout: one phone-sized app column, cream ground, orange nav band — matches the Figma prototype */
+  :root {
+    --cream: #FFF7E9;
+    --ground: #F2E3C9;
+    --orange: #FFA66E;
+    --orange-deep: #F08440;
+    --orange-soft: #FFDCC4;
+    --ink: #121212;
+    --muted: #8A8172;
+    --line: #DCD3C3;
+    --white: #FFFFFF;
+    --node: #D9D9D9;
+    --green: #7DF58F;
+    --green-btn: #3DB44A;
+    --red: #FF4545;
+    --disabled: #BDBDBD;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font);
+    display: flex; justify-content: center; align-items: center;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 2px; }
+
+  .app {
+    width: 100%; max-width: 420px; height: 100%; max-height: 880px;
+    background: var(--cream); display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  @media (min-width: 481px) {
+    .app { border-radius: 28px; box-shadow: 0 20px 60px rgba(120, 80, 30, .22); height: calc(100% - 40px); }
+  }
+  .screen { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .pad { padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+
+  /* Header */
+  .hdr { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; padding: 20px 18px 8px; gap: 8px; }
+  .hdr h1 { margin: 0; text-align: center; font-size: 16px; font-weight: 900; letter-spacing: .02em; line-height: 1.3; text-wrap: balance; }
+  .hdr.bar { background: var(--orange); padding-block: 14px; }
+  .hdr.bar h1 { font-size: 14px; font-weight: 800; }
+  .hdr.line { border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+  .icon-btn { width: 32px; height: 32px; border: 0; background: none; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+  .icon-btn svg { width: 28px; height: 28px; }
+  .chat-btn { background: var(--orange); width: 30px; height: 30px; justify-self: end; }
+  .chat-btn svg { width: 17px; height: 17px; }
+
+  /* Bottom nav */
+  .nav { background: var(--orange); display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+  .nav button { background: none; border: 0; display: grid; place-items: center; padding: 6px; border-radius: 12px; }
+  .nav button svg { width: 28px; height: 28px; }
+  .nav button[aria-current="page"] { background: rgba(255,255,255,.35); }
+
+  /* Buttons */
+  .btn {
+    align-self: center; min-width: 62%; border: 0; border-radius: 999px; padding: 15px 28px;
+    background: var(--orange); color: var(--white); font-weight: 800; font-size: 15px; letter-spacing: .04em;
+    box-shadow: 0 3px 0 rgba(0,0,0,.08);
+  }
+  .btn:hover { background: var(--orange-deep); }
+  .btn:disabled { background: var(--disabled); cursor: default; }
+  .btn.ghost { background: none; color: var(--orange-deep); box-shadow: none; min-width: 0; padding: 8px; text-decoration: underline; }
+  .btn.ghost:hover { background: none; color: var(--ink); }
+  .card .btn.ghost { margin-top: -10px; font-size: 14px; letter-spacing: 0; }
+  .answers { display: flex; flex-direction: column; gap: 14px; }
+  .answer {
+    width: 100%; border: 1px solid #CFCFCF; background: var(--white); border-radius: 999px; padding: 17px 18px;
+    font-weight: 700; font-size: 14px; box-shadow: 0 3px 2px rgba(0,0,0,.14); transition: transform .08s;
+  }
+  .answer:not(:disabled):hover { transform: translateY(-1px); border-color: var(--orange); }
+  .answer:disabled { cursor: default; }
+  .answer.correct { background: var(--green); border-color: var(--green); }
+  .answer.wrong { background: var(--red); border-color: var(--red); color: var(--white); }
+
+  /* Speech bubble + mascot */
+  .talk { display: flex; align-items: flex-end; gap: 4px; }
+  .bubble {
+    flex: 1; min-width: 0; background: var(--white); border-radius: 22px 22px 4px 22px; padding: 18px 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.12); font-size: 13.5px; font-weight: 700; line-height: 1.45;
+  }
+  .bubble p { margin: 0; }
+  .bubble p + p { margin-top: 10px; }
+  .bubble .verdict { letter-spacing: .03em; }
+  .drug { color: var(--orange-deep); text-decoration: underline; text-underline-offset: 2px; }
+  .mascot { flex-shrink: 0; width: 84px; }
+  .mascot svg { width: 100%; height: auto; display: block; }
+
+  /* Login */
+  .login-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 18px; }
+  .login-hero .mascot { width: 150px; }
+  .brand { font-size: 28px; font-weight: 900; margin: 6px 0 0; letter-spacing: .01em; }
+  .card { background: var(--white); border-radius: 30px; padding: 24px 24px 20px; box-shadow: 0 6px 14px rgba(0,0,0,.14); display: flex; flex-direction: column; gap: 18px; }
+  .card h2 { margin: 0; text-align: center; font-size: 24px; font-weight: 800; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--muted); }
+  .field input { border: 0; border-bottom: 1.5px solid #CFCFCF; padding: 8px 2px; font: inherit; font-size: 15px; background: transparent; }
+  .field input:focus { outline: none; border-color: var(--orange); }
+  .small { font-size: 12px; text-align: center; color: var(--ink); line-height: 1.6; margin: 0; }
+  .small a, .link { color: var(--orange-deep); text-decoration: underline; background: none; border: 0; padding: 0; font-size: inherit; }
+  .error { color: #C62828; font-size: 12px; text-align: center; margin: -6px 0 0; }
+  .note { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
+
+  /* Topic select */
+  .select { position: relative; }
+  .select-btn {
+    width: 100%; background: var(--white); border: 0; border-radius: 14px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); box-shadow: 0 4px 10px rgba(0,0,0,.12); font-weight: 500;
+  }
+  .select-btn.chosen { color: var(--ink); }
+  .select-btn svg { width: 20px; height: 20px; transition: transform .15s; }
+  .select-btn[aria-expanded="true"] { border-radius: 14px 14px 0 0; }
+  .select-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .options { list-style: none; margin: 0; padding: 8px 0 12px; background: var(--white); border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; box-shadow: 0 8px 12px rgba(0,0,0,.12); }
+  .options li button {
+    width: 100%; text-align: left; border: 0; background: none; padding: 12px 20px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .options li button:hover:not(:disabled), .options li button[aria-selected="true"] { background: var(--orange-soft); }
+  .options li button:disabled { color: var(--muted); cursor: default; }
+  .tag { font-size: 10px; letter-spacing: .04em; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; text-transform: none; }
+
+  /* Unit map */
+  .map { position: relative; width: 300px; height: 380px; align-self: center; margin-top: 6px; }
+  .map svg.paths { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node {
+    position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 0; background: var(--node);
+    box-shadow: 0 4px 6px rgba(0,0,0,.25); display: grid; place-items: center; transition: transform .1s;
+  }
+  .node svg { width: 28px; height: 28px; }
+  .node:not(:disabled):hover { transform: scale(1.06); }
+  .node.selected { background: var(--orange); }
+  .node:disabled { cursor: default; opacity: .55; }
+  .badge { position: absolute; right: -4px; top: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); }
+  .badge svg { width: 13px; height: 13px; }
+  .badge.done { background: var(--green-btn); }
+  .node-label { position: absolute; width: 120px; margin-left: -60px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.3; }
+  .node-label span { display: block; color: var(--muted); font-weight: 600; }
+  .exp-chip { align-self: center; background: var(--white); border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.1); font-variant-numeric: tabular-nums; }
+
+  /* Quiz progress */
+  .progress { display: flex; gap: 6px; justify-content: center; margin-top: -8px; }
+  .progress i { width: 26px; height: 6px; border-radius: 3px; background: var(--node); }
+  .progress i.on { background: var(--orange); }
+  .progress i.now { background: var(--orange-deep); }
+
+  /* Results */
+  .result { align-items: center; text-align: center; justify-content: center; }
+  .result .mascot { width: 140px; }
+  .result h2 { margin: 0; font-size: 22px; font-weight: 900; }
+  .big-exp { font-size: 44px; font-weight: 900; color: var(--orange-deep); font-variant-numeric: tabular-nums; margin: 0; }
+  .result p { margin: 0; font-size: 14px; line-height: 1.5; max-width: 30ch; }
+
+  /* Lists: leaderboard + friends */
+  .list { list-style: none; margin: 0; padding: 0 22px; }
+  .row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row.me { background: var(--orange-soft); margin: 0 -22px; padding-inline: 22px; border-radius: 12px; border-bottom-color: transparent; }
+  .row .name { text-align: center; font-weight: 800; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+  .row .exp { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rank { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+  .avatar { position: relative; width: 60px; height: 60px; }
+  .avatar svg.face { width: 60px; height: 60px; display: block; }
+  .avatar .crown { position: absolute; left: 50%; top: -12px; width: 26px; margin-left: -13px; }
+  .invite { border: 0; background: var(--green-btn); color: var(--white); font-weight: 800; font-size: 13px; padding: 6px 16px; border-radius: 4px; min-width: 72px; }
+  .invite[aria-pressed="true"] { background: var(--disabled); }
+  .search { margin: 0 22px; }
+  .search input { width: 100%; border: 1px solid #CFCFCF; border-radius: 999px; padding: 12px 18px; font: inherit; font-size: 13px; background: var(--white); box-shadow: 0 3px 2px rgba(0,0,0,.12); }
+  .tagline { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
+
+  /* Chat */
+  .chat { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; }
+  .msg { display: flex; flex-direction: column; gap: 10px; max-width: 100%; }
+  .msg-head { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 13px; }
+  .msg-head .avatar, .msg-head .avatar svg.face { width: 44px; height: 44px; }
+  .msg-head .mini-mascot { width: 44px; height: 44px; border-radius: 50%; background: var(--white); display: grid; place-items: center; overflow: hidden; }
+  .msg-head .mini-mascot svg { width: 36px; }
+  .msg.right { align-items: flex-end; text-align: right; }
+  .msg.right .msg-head { flex-direction: row-reverse; }
+  .msg-body { font-size: 13px; line-height: 1.5; margin: 0; padding-inline: 4px; overflow-wrap: anywhere; }
+  .msg .answers { gap: 10px; width: 84%; }
+  .msg .answer { padding: 13px; font-size: 12px; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .composer { display: flex; gap: 8px; align-items: center; margin: 8px 18px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--white); border-radius: 12px; box-shadow: 0 3px 8px rgba(0,0,0,.15); padding: 6px 8px 6px 16px; flex-shrink: 0; }
+  .composer input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 14px; padding: 10px 0; background: transparent; }
+  .composer input:focus { outline: none; }
+  .composer button { border: 0; background: none; width: 40px; height: 40px; display: grid; place-items: center; }
+  .composer svg { width: 22px; height: 22px; }
+
+  /* Settings */
+  .setting { background: var(--white); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 3px 8px rgba(0,0,0,.08); }
+  .setting h3 { margin: 0; font-size: 14px; font-weight: 800; }
+  .setting p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .setting input { border: 1px solid #CFCFCF; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--line); background: var(--cream); border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 13px; }
+  .pill.danger { background: var(--red); color: var(--white); border-color: var(--red); }
+
+  .toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pop { animation: pop .25s ease-out; }
+    @keyframes pop { from { transform: scale(.96); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+  }
+</style>
+
+<div class="app" id="app">
+  <main class="screen" id="screen"></main>
+  <nav class="nav" id="nav" hidden aria-label="Main">
+    <button data-go="map" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></button>
+    <button data-go="leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h4v3a4.5 4.5 0 0 1-4.3 4.5A5.5 5.5 0 0 1 13 15.9V18h3.5v3h-9v-3H11v-2.1a5.5 5.5 0 0 1-3.7-3.4A4.5 4.5 0 0 1 3 8V5h4zm0 4H5v1a2.5 2.5 0 0 0 2 2.45zm10 0v3.45A2.5 2.5 0 0 0 19 8V7z"/></svg></button>
+    <button data-go="friends" aria-label="Friends"><svg viewBox="0 0 24 24"><circle cx="11" cy="7" r="4"/><path d="M3 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/><path d="M10 15.5h2v2h2v2h-2v2h-2v-2H8v-2h2z" fill="#FFA66E"/></svg></button>
+    <button data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+  </nav>
+</div>
+
+<script>
+/* ---------- Content ---------- */
+const TOPICS = [
+  { id: "pharmacology", name: "Pharmacology", ready: true },
+  { id: "pathophysiology", name: "Pathophysiology" },
+  { id: "neuroscience", name: "Neuroscience" },
+  { id: "physiology", name: "Physiology" },
+  { id: "toxicology", name: "Toxicology" },
+];
+
+// Each question: q = [before, highlighted drug/term, after]
+const LEVELS = [
+  { id: "1.1", title: "What's it for?", icon: "pill", questions: [
+    { q: ["What does ", "Ibuprofen", " help with?"], options: ["Acid Reflux", "Cholesterol", "Blood Pressure", "Pain Relief"], answer: 3,
+      explain: "Ibuprofen is a nonsteroidal anti-inflammatory drug (NSAID) used to treat mild to moderate pain." },
+    { q: ["What does ", "Atorvastatin", " help with?"], options: ["Acid Reflux", "Cholesterol", "Blood Pressure", "Pain Relief"], answer: 1,
+      explain: "Atorvastatin is a statin. It blocks HMG-CoA reductase to lower LDL cholesterol." },
+    { q: ["What does ", "Omeprazole", " help with?"], options: ["Acid Reflux", "Cholesterol", "Blood Pressure", "Pain Relief"], answer: 0,
+      explain: "Omeprazole is a proton pump inhibitor (PPI). It reduces stomach acid to treat reflux and ulcers." },
+    { q: ["What does ", "Lisinopril", " help with?"], options: ["Acid Reflux", "Cholesterol", "Blood Pressure", "Pain Relief"], answer: 2,
+      explain: "Lisinopril is an ACE inhibitor used to treat high blood pressure and heart failure." },
+    { q: ["What does ", "Metformin", " help with?"], options: ["Blood Sugar", "Cholesterol", "Allergies", "Pain Relief"], answer: 0,
+      explain: "Metformin is a first-line medicine for type 2 diabetes. It lowers the liver's glucose output." },
+  ]},
+  { id: "1.2", title: "Drug suffixes", icon: "mic", questions: [
+    { q: ["Drugs ending in ", "-statin", " usually treat…"], options: ["High Cholesterol", "Infections", "Anxiety", "Asthma"], answer: 0,
+      explain: "Statins (atorvastatin, simvastatin, rosuvastatin) lower cholesterol." },
+    { q: ["Drugs ending in ", "-olol", " are…"], options: ["Antibiotics", "Beta Blockers", "Antihistamines", "Statins"], answer: 1,
+      explain: "Beta blockers (metoprolol, atenolol, propranolol) slow the heart rate and lower blood pressure." },
+    { q: ["Drugs ending in ", "-pril", " are…"], options: ["Proton Pump Inhibitors", "Opioids", "ACE Inhibitors", "Diuretics"], answer: 2,
+      explain: "ACE inhibitors (lisinopril, enalapril, ramipril) relax blood vessels to lower blood pressure." },
+    { q: ["Drugs ending in ", "-prazole", " are…"], options: ["Proton Pump Inhibitors", "Beta Blockers", "Antivirals", "Steroids"], answer: 0,
+      explain: "PPIs (omeprazole, pantoprazole, esomeprazole) block acid production in the stomach." },
+    { q: ["Drugs ending in ", "-sartan", " are…"], options: ["Antidepressants", "Angiotensin Receptor Blockers", "Anticoagulants", "Antifungals"], answer: 1,
+      explain: "ARBs (losartan, valsartan) block angiotensin II receptors to lower blood pressure." },
+  ]},
+  { id: "1.3", title: "Side effects", icon: "book", questions: [
+    { q: ["A common side effect of ", "Lisinopril", " is…"], options: ["Dry Cough", "Hair Loss", "Weight Gain", "Blurred Vision"], answer: 0,
+      explain: "ACE inhibitors raise bradykinin levels, which can cause a persistent dry cough." },
+    { q: ["A known side effect of ", "Atorvastatin", " is…"], options: ["Dry Cough", "Muscle Pain", "Insomnia", "Hiccups"], answer: 1,
+      explain: "Statins can cause muscle aches (myalgia). Rarely this becomes rhabdomyolysis." },
+    { q: ["A common side effect of ", "Oxycodone", " is…"], options: ["Diarrhea", "Constipation", "Fever", "Rash"], answer: 1,
+      explain: "Opioids slow gut movement, so constipation is very common and does not fade with time." },
+    { q: ["A common side effect of ", "Diphenhydramine", " is…"], options: ["Drowsiness", "Hyperactivity", "High Blood Sugar", "Cough"], answer: 0,
+      explain: "Diphenhydramine is a first-generation antihistamine. It crosses into the brain and causes sedation." },
+    { q: ["A common side effect of ", "Metformin", " is…"], options: ["Stomach Upset", "Dry Cough", "Hair Growth", "Bruising"], answer: 0,
+      explain: "Metformin often causes nausea or diarrhea, especially when first started." },
+  ]},
+  { id: "1.4", title: "Unit review", icon: "star", questions: [
+    { q: ["What does ", "Amoxicillin", " treat?"], options: ["Viral Infections", "Bacterial Infections", "Fungal Infections", "Allergies"], answer: 1,
+      explain: "Amoxicillin is a penicillin-type antibiotic. It works on bacteria, not viruses." },
+    { q: ["What does ", "Sertraline", " help with?"], options: ["Depression", "Blood Pressure", "Pain Relief", "Asthma"], answer: 0,
+      explain: "Sertraline is an SSRI antidepressant, also used for anxiety disorders." },
+    { q: ["What does ", "Warfarin", " do?"], options: ["Lowers Cholesterol", "Prevents Blood Clots", "Reduces Acid", "Raises Blood Sugar"], answer: 1,
+      explain: "Warfarin is an anticoagulant. It blocks vitamin K–dependent clotting factors." },
+    { q: ["What does ", "Albuterol", " help with?"], options: ["Asthma", "Acid Reflux", "Insomnia", "Pain Relief"], answer: 0,
+      explain: "Albuterol is a short-acting beta-2 agonist that quickly opens the airways." },
+    { q: ["What does ", "Levothyroxine", " treat?"], options: ["Hyperthyroidism", "Hypothyroidism", "Diabetes", "Gout"], answer: 1,
+      explain: "Levothyroxine is synthetic thyroid hormone (T4) for an underactive thyroid." },
+  ]},
+];
+
+const FRIENDS = [
+  { name: "Steffy", exp: 300, hair: "#2B2B2B" },
+  { name: "Amber", exp: 259, hair: "#5A3A22" },
+  { name: "Isabella", exp: 254, hair: "#2B2B2B" },
+  { name: "Angela", exp: 254, hair: "#3B2A1E" },
+  { name: "Nadya", exp: 253, hair: "#1E1E1E" },
+];
+
+/* ---------- Artwork ---------- */
+const MASCOT = `<svg viewBox="0 0 200 220" aria-hidden="true">
+  <defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC56B"/><stop offset="1" stop-color="#F7922E"/></linearGradient></defs>
+  <rect x="80" y="6" width="40" height="24" rx="6" fill="#E0A066" stroke="#2B2B2B" stroke-width="3"/>
+  <path d="M86 30h28v44c30 12 54 40 52 80-2 38-32 60-66 60s-64-22-66-60c-2-40 22-68 52-80z" fill="url(#fl)" stroke="#2B2B2B" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M86 30h28v20H86z" fill="#FFE7C2" opacity=".7"/>
+  <circle cx="122" cy="98" r="5" fill="#fff" opacity=".8"/><circle cx="134" cy="112" r="3" fill="#fff" opacity=".8"/><circle cx="72" cy="104" r="3.5" fill="#fff" opacity=".6"/>
+  <ellipse cx="86" cy="128" rx="5" ry="7" fill="#2B2B2B"/><ellipse cx="118" cy="128" rx="5" ry="7" fill="#2B2B2B"/>
+  <circle cx="88" cy="125" r="1.8" fill="#fff"/><circle cx="120" cy="125" r="1.8" fill="#fff"/>
+  <ellipse cx="74" cy="142" rx="7" ry="4" fill="#FF7E6B" opacity=".55"/><ellipse cx="130" cy="142" rx="7" ry="4" fill="#FF7E6B" opacity=".55"/>
+  <path d="M93 142q9 9 18 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 150l62 14v44l-62-14z" fill="#8F8CF4" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M92 208l66-12v7l-66 13z" fill="#6E6AE0" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="60" cy="179" r="5" fill="#fff" opacity=".7"/>
+  <ellipse cx="38" cy="168" rx="9" ry="7" fill="#F7922E" stroke="#2B2B2B" stroke-width="3"/>
+  <ellipse cx="150" cy="186" rx="9" ry="7" fill="#F7922E" stroke="#2B2B2B" stroke-width="3"/>
+</svg>`;
+
+function avatar(hair = "#2B2B2B", bg = "#E5DFE3") {
+  return `<svg class="face" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="31" fill="${bg}"/>
+    <path d="M16 52c0-12 5-30 16-30s16 18 16 30z" fill="${hair}"/>
+    <path d="M18 64c1-10 7-14 14-14s13 4 14 14z" fill="#fff" stroke="#2B2B2B" stroke-width="1.6"/>
+    <rect x="28" y="42" width="8" height="9" fill="#fff" stroke="#2B2B2B" stroke-width="1.6"/>
+    <ellipse cx="32" cy="34" rx="10" ry="11.5" fill="#fff" stroke="#2B2B2B" stroke-width="1.6"/>
+    <path d="M21 32c1-9 6-14 11-14s10 5 11 14c-4-3-7-7-9-10-3 5-8 8-13 10z" fill="${hair}"/>
+    <path d="M18 44c2 4 1 9-2 12M46 44c-2 4-1 9 2 12" stroke="${hair}" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="28" cy="35" r="1.4" fill="#2B2B2B"/><circle cx="36" cy="35" r="1.4" fill="#2B2B2B"/>
+    <path d="M29.5 40q2.5 2 5 0" stroke="#2B2B2B" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+const CROWN = `<svg class="crown" viewBox="0 0 26 18" aria-label="Top of the leaderboard"><path d="M2 16 1 4l6 5 6-8 6 8 6-5-1 12z" fill="#E4EE4E" stroke="#2B2B2B" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+
+const I = {
+  back: `<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#121212"/><path d="M16 8.5 10.5 14l5.5 5.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  chat: `<svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>`,
+  menu: `<svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>`,
+  dots: `<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>`,
+  send: `<svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24"><path fill="#fff" d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  pill: `<svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="#121212" stroke-width="1.6"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#121212"/></g></svg>`,
+  mic: `<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3A5.2 5.2 0 0 1 12 16.1 5.2 5.2 0 0 1 6.7 11H5a7 7 0 0 0 6 6.72V21h2v-3.28A7 7 0 0 0 19 11z"/></svg>`,
+  book: `<svg viewBox="0 0 24 24"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 4h5v8l-2.5-1.5L6 12z"/></svg>`,
+  star: `<svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`,
+};
+
+/* ---------- State ---------- */
+const KEY = "rxbuddy-v1";
+const fresh = () => ({ loggedIn: false, name: "", topic: null, exp: 0, best: {}, invited: {}, chat: [] });
+let S = fresh();
+try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved) S = Object.assign(fresh(), saved); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let route = S.loggedIn ? (S.topic ? "map" : "topic") : "login";
+let ui = { selectedLevel: 0, dropdownOpen: false, pendingTopic: S.topic, quiz: null, result: null, search: "", chatPick: null, confirmReset: false, loginError: "" };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $screen = document.getElementById("screen");
+const $nav = document.getElementById("nav");
+
+const isDone = i => S.best[LEVELS[i].id] !== undefined;
+const isUnlocked = i => i === 0 || isDone(i - 1);
+const nextLevel = () => { const i = LEVELS.findIndex((_, i) => !isDone(i)); return i === -1 ? 0 : i; };
+
+function go(r) {
+  if (r === "map" && !S.topic) r = "topic";
+  route = r;
+  render();
+  $screen.scrollTop = 0;
+}
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.getElementById("app").appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+/* ---------- Screens ---------- */
+const header = (title, { back, chat, cls = "" } = {}) => `
+  <header class="hdr ${cls}">
+    ${back ? `<button class="icon-btn" data-go="${back}" aria-label="Back">${I.back}</button>` : `<span></span>`}
+    <h1>${title}</h1>
+    ${chat ? `<button class="icon-btn chat-btn" data-go="chat" aria-label="Open study squad chat">${I.chat}</button>` : `<span></span>`}
+  </header>`;
+
+const talk = inner => `<div class="talk"><div class="bubble pop">${inner}</div><div class="mascot">${MASCOT}</div></div>`;
+
+const screens = {
+  login() {
+    return `<div class="pad">
+      <div class="login-hero"><div class="mascot">${MASCOT}</div><p class="brand">Rx BUDDY</p></div>
+      <form class="card" id="login-form" novalidate>
+        <h2>Login</h2>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@school.edu"></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+        ${ui.loginError ? `<p class="error" role="alert">${ui.loginError}</p>` : ""}
+        <button class="btn" type="submit">LET'S GO!</button>
+        <button class="btn ghost" type="button" data-act="guest">Continue as guest</button>
+        <p class="small">Forgot your password?<br>Don't have an account? <a href="#" data-act="signup">Sign up here!</a></p>
+      </form>
+      <p class="note">Demo build: any email and password will sign you in, or continue as a guest. Progress is saved in this browser.</p>
+    </div>`;
+  },
+
+  topic() {
+    const chosen = TOPICS.find(t => t.id === ui.pendingTopic);
+    return `<div class="pad" style="justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        ${talk(`<p>What topic would you like to focus on?</p>`)}
+        <div class="select">
+          <button class="select-btn ${chosen ? "chosen" : ""}" data-act="toggle-select" aria-haspopup="listbox" aria-expanded="${ui.dropdownOpen}">
+            ${chosen ? chosen.name : "Select a topic"} ${I.chevron}
+          </button>
+          ${ui.dropdownOpen ? `<ul class="options" role="listbox">${TOPICS.map(t => `
+            <li><button role="option" data-act="pick-topic" data-id="${t.id}" aria-selected="${t.id === ui.pendingTopic}" ${t.ready ? "" : "disabled"}>
+              ${t.name}${t.ready ? "" : `<span class="tag">Coming soon</span>`}</button></li>`).join("")}</ul>` : ""}
+        </div>
+      </div>
+      <button class="btn" data-act="continue-topic" ${chosen ? "" : "disabled"}>CONTINUE</button>
+    </div>`;
+  },
+
+  map() {
+    const pos = [[230, 50], [60, 140], [230, 230], [60, 320]];
+    const sel = ui.selectedLevel;
+    const nodes = LEVELS.map((L, i) => {
+      const [x, y] = pos[i];
+      const unlocked = isUnlocked(i);
+      const badge = isDone(i) ? `<span class="badge done">${I.check}</span>` : !unlocked ? `<span class="badge">${I.lock}</span>` : "";
+      return `<button class="node ${i === sel ? "selected" : ""}" style="left:${x}px;top:${y}px" data-act="pick-level" data-i="${i}"
+                ${unlocked ? "" : "disabled"} aria-label="Unit ${L.id}: ${L.title}${isDone(i) ? ", completed" : unlocked ? "" : ", locked"}">${I[L.icon]}${badge}</button>
+              <div class="node-label" style="left:${x}px;top:${y + 40}px">${L.id}<span>${L.title}</span></div>`;
+    }).join("");
+    return `${header("PHARMACOLOGY<br>UNIT 1", { back: "topic", chat: true })}
+      <div class="pad" style="padding-top:4px">
+        <span class="exp-chip">${S.exp} EXP · ${LEVELS.filter((_, i) => isDone(i)).length}/${LEVELS.length} levels</span>
+        <div class="map">
+          <svg class="paths" viewBox="0 0 300 380" aria-hidden="true">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#121212"/></marker></defs>
+            <g fill="none" stroke="#121212" stroke-width="1.8">
+              <path d="M198 50H60v52" marker-end="url(#ar)"/><path d="M92 140h138v52" marker-end="url(#ar)"/><path d="M198 230H60v52" marker-end="url(#ar)"/>
+            </g>
+          </svg>
+          ${nodes}
+        </div>
+        <button class="btn" data-act="start">${isDone(sel) ? "REPLAY " : "START "}${LEVELS[sel].id}</button>
+      </div>`;
+  },
+
+  quiz() {
+    const z = ui.quiz, L = LEVELS[z.level], Q = L.questions[z.qi];
+    const picked = z.picked, right = picked === Q.answer, last = z.qi === L.questions.length - 1;
+    const question = `${esc(Q.q[0])}<span class="drug">${esc(Q.q[1])}</span>${esc(Q.q[2])}`;
+    const bubble = picked === null
+      ? `<p>${question}</p>`
+      : `<p class="verdict">${right ? "CORRECT!" : "INCORRECT"}</p><p>${esc(Q.explain)}</p>`;
+    const bars = L.questions.map((_, i) => `<i class="${i < z.qi ? "on" : i === z.qi ? "now" : ""}"></i>`).join("");
+    return `${header(`PHARMACOLOGY<br>UNIT ${L.id}`, { back: "map", chat: true })}
+      <div class="progress" aria-label="Question ${z.qi + 1} of ${L.questions.length}">${bars}</div>
+      <div class="pad">
+        ${talk(bubble)}
+        <div class="answers" role="group" aria-label="Answers">
+          ${Q.options.map((o, i) => `<button class="answer ${picked === i ? (right ? "correct" : "wrong") : ""}" data-act="answer" data-i="${i}" ${picked !== null ? "disabled" : ""}>${esc(o)}</button>`).join("")}
+        </div>
+        ${picked === null ? "" : right
+          ? `<button class="btn pop" data-act="next">${last ? "COMPLETE" : "NEXT"}</button>`
+          : `<button class="btn pop" data-act="retry">TRY AGAIN?</button>`}
+      </div>`;
+  },
+
+  result() {
+    const r = ui.result, L = LEVELS[r.level], hasNext = r.level < LEVELS.length - 1;
+    return `${header(`PHARMACOLOGY<br>UNIT ${L.id}`)}
+      <div class="pad result">
+        <div class="mascot">${MASCOT}</div>
+        <h2>Level complete!</h2>
+        <p class="big-exp">+${r.gained} EXP</p>
+        <p>You got <b>${r.firstTry} of ${r.total}</b> right on the first try.${r.gained === 0 && r.earned > 0 ? " Beat your best score of " + r.prevBest + " EXP to earn more." : ""}</p>
+        ${hasNext ? `<p>Unit ${LEVELS[r.level + 1].id}: <b>${LEVELS[r.level + 1].title}</b> is unlocked.</p>` : `<p>You finished Pharmacology Unit 1!</p>`}
+        <button class="btn" data-act="${hasNext ? "start-next" : "to-map"}">${hasNext ? "NEXT LEVEL" : "BACK TO MAP"}</button>
+        <button class="btn ghost" data-go="leaderboard">See the leaderboard</button>
+      </div>`;
+  },
+
+  leaderboard() {
+    const me = { name: (S.name || "You") + " (you)", exp: S.exp, me: true };
+    const rows = [...FRIENDS, me].sort((a, b) => b.exp - a.exp || (a.me ? -1 : 0));
+    return `${header("LEADERBOARD", { back: "map", cls: "line" })}
+      <ul class="list">${rows.map((p, i) => `
+        <li class="row ${p.me ? "me" : ""}">
+          <div class="avatar">${avatar(p.hair, p.me ? "#FFC9A3" : undefined)}${i === 0 ? CROWN : ""}</div>
+          <div class="name">${esc(p.name)}<span class="rank">#${i + 1}</span></div>
+          <div class="exp">${p.exp} EXP</div>
+        </li>`).join("")}
+      </ul>`;
+  },
+
+  friends() {
+    return `<header class="hdr bar">
+        <button class="icon-btn" data-go="map" aria-label="Back to home">${I.menu}</button>
+        <h1>Social Study Squad</h1>
+        <button class="icon-btn" data-go="chat" aria-label="Open squad chat">${I.dots}</button>
+      </header>
+      <div style="display:flex;flex-direction:column;gap:16px;padding-top:20px">
+        <div class="search"><label for="search" hidden>Search friends</label><input id="search" type="search" placeholder="Search friends" value="${esc(ui.search)}" autocomplete="off"></div>
+        <p class="tagline">Studying is better with friends! :)</p>
+        <ul class="list" id="friend-list">${friendRows()}</ul>
+      </div>`;
+  },
+
+  chat() {
+    const Q = LEVELS[0].questions[1]; // Atorvastatin
+    const p = ui.chatPick;
+    const extra = S.chat.map(m => m.from === "me" ? `
+      <div class="msg right"><div class="msg-head"><div class="avatar">${avatar("#2B2B2B", "#FFC9A3")}</div>${esc(S.name || "You")}</div><p class="msg-body">${esc(m.text)}</p></div>` : `
+      <div class="msg"><div class="msg-head"><div class="mini-mascot">${MASCOT}</div>Rx Buddy</div><p class="msg-body">${esc(m.text)}</p></div>`).join("");
+    return `<header class="hdr bar">
+        <button class="icon-btn" data-go="friends" aria-label="Squad members">${I.menu}</button>
+        <h1>Social Study Squad</h1>
+        <button class="icon-btn" data-go="${ui.quiz ? "quiz" : "map"}" aria-label="Close chat">${I.dots}</button>
+      </header>
+      <div class="chat" id="chat-log">
+        <div class="msg">
+          <div class="msg-head"><div class="mini-mascot">${MASCOT}</div>Rx Buddy</div>
+          <p class="msg-body">${p === null ? "What does Atorvastatin help with?" : p === Q.answer ? "Correct! " + Q.explain : "Not quite, try another one."}</p>
+          <div class="answers">${Q.options.map((o, i) => `<button class="answer ${p === i ? (i === Q.answer ? "correct" : "wrong") : ""}" data-act="chat-answer" data-i="${i}" ${p === Q.answer ? "disabled" : ""}>${o}</button>`).join("")}</div>
+        </div>
+        <div class="divider">Amber has joined</div>
+        <div class="msg right"><div class="msg-head"><div class="avatar">${avatar(FRIENDS[4].hair)}</div>Nadya</div>
+          <p class="msg-body">Hey Amber, I'm having trouble remembering what Atorvastatin helps with.</p></div>
+        <div class="msg"><div class="msg-head"><div class="avatar">${avatar(FRIENDS[1].hair)}</div>Amber</div>
+          <p class="msg-body">Hi Nadya! You could look at the suffix, "statin" usually deals with cholesterol :)</p></div>
+        ${extra}
+      </div>
+      <form class="composer" id="composer"><label for="msg" hidden>Message</label><input id="msg" placeholder="Message (try asking about a drug)" autocomplete="off"><button type="submit" aria-label="Send">${I.send}</button></form>`;
+  },
+
+  settings() {
+    return `${header("SETTINGS", { back: "map", cls: "line" })}
+      <div class="pad">
+        <section class="setting">
+          <h3><label for="name">Display name</label></h3>
+          <input id="name" value="${esc(S.name)}" maxlength="24" placeholder="Your name">
+          <p>Shown on the leaderboard and in squad chat.</p>
+        </section>
+        <section class="setting">
+          <h3>Topic</h3>
+          <p>Currently studying ${S.topic ? TOPICS.find(t => t.id === S.topic).name : "nothing yet"}.</p>
+          <div class="row-btns"><button class="pill" data-go="topic">Change topic</button></div>
+        </section>
+        <section class="setting">
+          <h3>Progress</h3>
+          <p>${S.exp} EXP earned and ${Object.keys(S.best).length} of ${LEVELS.length} levels complete.</p>
+          <div class="row-btns">
+            ${ui.confirmReset
+              ? `<button class="pill danger" data-act="reset">Yes, erase my progress</button><button class="pill" data-act="cancel-reset">Cancel</button>`
+              : `<button class="pill" data-act="ask-reset">Reset progress</button>`}
+          </div>
+        </section>
+        <button class="btn" data-act="logout">LOG OUT</button>
+      </div>`;
+  },
+};
+
+function friendRows() {
+  const q = ui.search.trim().toLowerCase();
+  const list = FRIENDS.filter(f => f.name.toLowerCase().includes(q));
+  if (!list.length) return `<li class="empty">No friends match "${esc(ui.search)}".</li>`;
+  return list.map((f, i) => `
+    <li class="row">
+      <div class="avatar">${avatar(f.hair)}${f.name === "Steffy" ? CROWN : ""}</div>
+      <div class="name">${f.name}</div>
+      <button class="invite" data-act="invite" data-name="${f.name}" aria-pressed="${!!S.invited[f.name]}">${S.invited[f.name] ? "Invited" : "Invite"}</button>
+    </li>`).join("");
+}
+
+const NAV_ROUTES = { map: "map", quiz: "map", result: "map", leaderboard: "leaderboard", friends: "friends", settings: "settings" };
+function render() {
+  $screen.innerHTML = screens[route]();
+  const navFor = NAV_ROUTES[route];
+  $nav.hidden = !navFor;
+  $nav.querySelectorAll("button").forEach(b => b.dataset.go === navFor ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (route === "chat") { const log = document.getElementById("chat-log"); log.scrollTop = log.scrollHeight; }
+}
+
+/* ---------- Actions ---------- */
+function startLevel(i) {
+  ui.quiz = { level: i, qi: 0, picked: null, tries: 0, earned: 0, firstTry: 0 };
+  go("quiz");
+}
+
+function finishLevel() {
+  const z = ui.quiz, id = LEVELS[z.level].id;
+  const prevBest = S.best[id] ?? 0;
+  const gained = Math.max(0, z.earned - prevBest);
+  S.exp += gained;
+  S.best[id] = Math.max(prevBest, z.earned);
+  save();
+  ui.result = { level: z.level, gained, earned: z.earned, prevBest, firstTry: z.firstTry, total: LEVELS[z.level].questions.length };
+  ui.quiz = null;
+  ui.selectedLevel = nextLevel();
+  go("result");
+}
+
+function botReply(text) {
+  const t = text.toLowerCase();
+  for (const L of LEVELS) for (const Q of L.questions) {
+    const key = Q.q[1].toLowerCase().replace(/^-/, "");
+    if (t.includes(key)) return `${Q.q[1]}: ${Q.explain}`;
+  }
+  if (/\b(help|hint|stuck|how)\b/.test(t)) return "Tip: look at the drug's suffix. -statin is cholesterol, -pril and -sartan are blood pressure, -olol is a beta blocker, -prazole is acid.";
+  return "Keep it up! Ask me about any drug from Unit 1, like metformin or warfarin.";
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-act]");
+  if (!el) {
+    if (ui.dropdownOpen && !e.target.closest(".select")) { ui.dropdownOpen = false; render(); }
+    return;
+  }
+  if (el.dataset.go) { e.preventDefault(); ui.confirmReset = false; return go(el.dataset.go); }
+  const act = el.dataset.act;
+  switch (act) {
+    case "guest":
+      ui.loginError = ""; S.loggedIn = true; if (!S.name) S.name = "Guest"; save();
+      go(S.topic ? "map" : "topic"); break;
+    case "signup": e.preventDefault(); toast("Sign up isn't set up in this demo, just log in"); break;
+    case "toggle-select": ui.dropdownOpen = !ui.dropdownOpen; render(); break;
+    case "pick-topic": ui.pendingTopic = el.dataset.id; ui.dropdownOpen = false; render(); break;
+    case "continue-topic": S.topic = ui.pendingTopic; save(); go("map"); break;
+    case "pick-level": ui.selectedLevel = +el.dataset.i; render(); break;
+    case "start": startLevel(ui.selectedLevel ?? nextLevel()); break;
+    case "answer": {
+      const z = ui.quiz, Q = LEVELS[z.level].questions[z.qi], i = +el.dataset.i;
+      z.picked = i;
+      if (i === Q.answer) { z.earned += z.tries === 0 ? 10 : 5; if (z.tries === 0) z.firstTry++; }
+      render(); break;
+    }
+    case "retry": ui.quiz.picked = null; ui.quiz.tries++; render(); break;
+    case "next": {
+      const z = ui.quiz;
+      if (z.qi === LEVELS[z.level].questions.length - 1) finishLevel();
+      else { z.qi++; z.picked = null; z.tries = 0; render(); }
+      break;
+    }
+    case "start-next": startLevel(ui.result.level + 1); break;
+    case "to-map": go("map"); break;
+    case "invite": S.invited[el.dataset.name] = !S.invited[el.dataset.name]; save();
+      document.getElementById("friend-list").innerHTML = friendRows();
+      if (S.invited[el.dataset.name]) toast(`Invite sent to ${el.dataset.name}`); break;
+    case "chat-answer": ui.chatPick = +el.dataset.i; render(); break;
+    case "ask-reset": ui.confirmReset = true; render(); break;
+    case "cancel-reset": ui.confirmReset = false; render(); break;
+    case "reset": Object.assign(S, { exp: 0, best: {}, chat: [] }); save(); ui.confirmReset = false; ui.selectedLevel = 0; render(); toast("Progress reset"); break;
+    case "logout": S = fresh(); save(); ui = Object.assign(ui, { selectedLevel: 0, pendingTopic: null, quiz: null, chatPick: null, confirmReset: false }); go("login"); break;
+  }
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "login-form") {
+    const email = document.getElementById("email").value.trim();
+    const pw = document.getElementById("password").value;
+    if (!email || !pw) { ui.loginError = "Enter an email and password to continue."; return render(); }
+    ui.loginError = "";
+    S.loggedIn = true;
+    if (!S.name) S.name = email.split("@")[0].replace(/^./, c => c.toUpperCase()).slice(0, 24);
+    save();
+    go(S.topic ? "map" : "topic");
+  }
+  if (e.target.id === "composer") {
+    const input = document.getElementById("msg");
+    const text = input.value.trim();
+    if (!text) return;
+    S.chat.push({ from: "me", text });
+    save(); render();
+    document.getElementById("msg").focus();
+    setTimeout(() => {
+      S.chat.push({ from: "bot", text: botReply(text) });
+      save();
+      if (route === "chat") { const v = document.getElementById("msg").value; render(); const m = document.getElementById("msg"); m.value = v; m.focus(); }
+    }, 700);
+  }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "search") { ui.search = e.target.value; document.getElementById("friend-list").innerHTML = friendRows(); }
+  if (e.target.id === "name") { S.name = e.target.value.trim(); save(); }
+});
+
+ui.selectedLevel = nextLevel();
+render();
+</script>
+
+</body></html>

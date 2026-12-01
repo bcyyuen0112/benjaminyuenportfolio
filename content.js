@@ -39,7 +39,9 @@ window.PORTFOLIO = {
      - steps: the process, in order. Each step has a title, text and images.
        Each image is { src: "assets/...", caption: "..." }. Several images in one step sit side by side.
      - solution: the final design, with text and images. The case study ends here.
-     - link / linkLabel: optional button to a live site or prototype */
+       It can also hold an embed: { src, title, caption } to show a live page (like an app) in a phone frame.
+     - link / linkLabel: optional button to a live site or prototype
+     - links: optional list of buttons, each { url, label } */
   projects: [
     {
       title: "Peak Rhythm Festival",
@@ -118,11 +120,11 @@ window.PORTFOLIO = {
       title: "Rx Buddy",
       year: 2026,
       category: "App",
-      summary: "A gamified study app that helps busy medical students learn in bite-sized lessons, with friends.",
+      summary: "A gamified study app that helps busy medical students learn in bite-sized lessons, with friends. Now a working app you can try.",
       image: "assets/rx-style-guide.webp",
       imageFit: "contain",
-      deliverables: ["User flows", "Wireframes", "Style guide", "Interactive prototype"],
-      tags: ["Figma", "UX Design", "User Flows", "Wireframing", "UI Design"],
+      deliverables: ["User flows", "Wireframes", "Style guide", "Figma prototype", "Working web app"],
+      tags: ["Figma", "UX Design", "User Flows", "Wireframing", "UI Design", "Prototyping"],
       brief:
         "Medical students have a huge amount to memorize and very little free time. Rx Buddy is a gamified learning app that delivers bite-sized medical lessons, encourages a daily study habit, and keeps students motivated by learning together with friends.",
       steps: [
@@ -146,13 +148,20 @@ window.PORTFOLIO = {
           text: "The style guide keeps the app friendly rather than clinical: Inter for type, a warm orange, green and cream palette, rounded buttons and toggles, simple icons, and Rx Buddy, a flask mascot shown in happy and worried moods.",
           images: [{ src: "assets/rx-style-guide.webp", caption: "Style guide" }],
         },
+        {
+          title: "Design and prototype in high fidelity",
+          text: "I brought the screens to high fidelity in Figma and linked them into a clickable prototype. In the Social Study Squad chat, Rx Buddy asks what Atorvastatin helps with, and when Nadya gets stuck, Amber shares a memory trick: drugs ending in “statin” usually treat cholesterol.",
+          images: [{ src: "assets/rx-hifi.webp", caption: "High-fidelity Social Study Squad screen" }],
+        },
       ],
       solution: {
-        text: "The high-fidelity Social Study Squad screen. Rx Buddy asks what Atorvastatin helps with, and when Nadya gets stuck, Amber joins and shares a memory trick: drugs ending in “statin” usually treat cholesterol. Learning becomes a conversation instead of a solo cram session.",
-        images: [{ src: "assets/rx-hifi.webp", caption: "High-fidelity screen" }],
+        text: "The design is now a working app you can use right here. Log in or continue as a guest, pick Pharmacology, and work through a unit map of four levels that unlock in order. Each level is a five-question quiz where Rx Buddy explains every answer, and correct answers earn EXP that ranks you on the leaderboard against friends. You can invite friends to the Social Study Squad and ask Rx Buddy about any drug in the chat. Progress is saved in your browser.",
+        embed: { src: "rx-buddy/index.html", title: "Rx Buddy app", caption: "Try it: the app is fully interactive" },
       },
-      link: "https://www.figma.com/proto/vunIieAkcrNMGwK7TkrT9q/Untitled?node-id=149-202&t=FFDqB6F7jPa41yBi-0&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A83",
-      linkLabel: "Try the prototype",
+      links: [
+        { url: "rx-buddy/index.html", label: "Open the app full screen" },
+        { url: "https://www.figma.com/proto/vunIieAkcrNMGwK7TkrT9q/Untitled?node-id=149-202&t=FFDqB6F7jPa41yBi-0&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A83", label: "View the Figma prototype" },
+      ],
     },
     {
       title: "YOLK'D",
